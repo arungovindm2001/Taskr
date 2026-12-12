@@ -1,0 +1,35 @@
+# Used only by CI. It lets `xcodebuild` build the app on a runner, because the
+# Xcode project in the repo (Taskr.xcodeproj) uses a newer format it can't read.
+# Day to day, open Taskr.xcodeproj in Xcode as usual.
+name: TaskrCI
+options:
+  deploymentTarget:
+    macOS: "14.0"
+packages:
+  TaskrCore:
+    path: Packages/TaskrCore
+targets:
+  Taskr:
+    type: application
+    platform: macOS
+    sources:
+      - path: Taskr
+    dependencies:
+      - package: TaskrCore
+        product: TaskrCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.arungovindm.Taskr
+        PRODUCT_NAME: Taskr
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.utilities
+        CODE_SIGN_ENTITLEMENTS: Taskr/Taskr.entitlements
+        ENABLE_APP_SANDBOX: NO
+        ENABLE_HARDENED_RUNTIME: YES
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        SWIFT_VERSION: "5.0"
+        SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
+        SWIFT_APPROACHABLE_CONCURRENCY: YES
+        SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY: YES
+        LOCALIZATION_PREFERS_STRING_CATALOGS: YES

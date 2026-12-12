@@ -14,3 +14,16 @@ jobs:
       - name: Test TaskrCore
         working-directory: Packages/TaskrCore
         run: swift test
+
+      - name: Generate Xcode project
+        run: |
+          brew install xcodegen
+          xcodegen generate
+
+      - name: Build Taskr
+        run: |
+          xcodebuild build \
+            -project TaskrCI.xcodeproj \
+            -scheme Taskr \
+            -destination 'platform=macOS' \
+            CODE_SIGNING_ALLOWED=NO
