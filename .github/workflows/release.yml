@@ -1,0 +1,56 @@
+name: Release
+
+# Push a tag such as v1.0.0 to build the app and attach a download to a GitHub Release.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Generate Xcode project
+        run: |
+          brew install xcodegen
+          xcodegen generate
+
+      - name: Build
+        run: |
+          xcodebuild build \
+            -project TaskrCI.xcodeproj \
+            -scheme Taskr \
+            -configuration Release \
+            -destination 'platform=macOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO
+
+      # No Apple Developer account, so the app is signed ad hoc ("-"). Apple silicon needs
+      # at least that to launch it. Users still have to approve it once (see the README).
+      - name: Sign ad hoc
+        run: |
+          codesign --force --deep --sign - \
+            --entitlements Taskr/Taskr.entitlements \
+            --options runtime \
+            build/Build/Products/Release/Taskr.app
+          codesign --verify --deep --verbose=2 build/Build/Products/Release/Taskr.app
+
+      - name: Package
+        run: |
+          mkdir dmg
+          cp -R build/Build/Products/Release/Taskr.app dmg/
+          ln -s /Applications dmg/Applications
+          hdiutil create -volname Taskr -srcfolder dmg -ov -format UDZO "Taskr-${GITHUB_REF_NAME}.dmg"
+          ditto -c -k --keepParent build/Build/Products/Release/Taskr.app "Taskr-${GITHUB_REF_NAME}.zip"
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            "Taskr-${GITHUB_REF_NAME}.dmg" "Taskr-${GITHUB_REF_NAME}.zip" \
+            --title "Taskr ${GITHUB_REF_NAME}" --generate-notes

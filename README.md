@@ -52,7 +52,16 @@ It is pure Swift and SwiftUI. No web view, no third-party packages.
   </tr>
 </table>
 
-## Getting started
+## Install
+
+1. Download `Taskr-<version>.dmg` from the [latest release](../../releases/latest) and drag **Taskr** into **Applications**.
+2. The first time, macOS will say it can't verify the app, because Taskr isn't signed with a paid Apple Developer ID. To open it anyway:
+   - Try to open Taskr, then go to **System Settings → Privacy & Security**, scroll down and click **Open Anyway**, or
+   - run `xattr -dr com.apple.quarantine /Applications/Taskr.app` in Terminal.
+
+You only need to do this once. Prefer to check the code first? Build it yourself below.
+
+## Build from source
 
 You need macOS 14 or later and Xcode 26 or later.
 
