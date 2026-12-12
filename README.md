@@ -79,3 +79,7 @@ The [technical notes](docs/ARCHITECTURE.md) cover the project layout, data sourc
 ## Roadmap
 
 - Memory composition bar on the Memory graph
+
+## License
+
+[MIT](LICENSE)
