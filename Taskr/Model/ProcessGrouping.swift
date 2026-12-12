@@ -10,9 +10,6 @@ import TaskrCore
 
 /// Builds `ProcessGroup`s from raw samples.
 enum ProcessGrouping {
-    /// Path prefixes that identify operating-system executables.
-    private static let systemPrefixes = ["/System/", "/usr/", "/sbin/", "/bin/", "/Library/Apple/", "/private/var/"]
-
     /// The outermost `.app` bundle containing an executable, e.g. `/Applications/Claude.app`, or `nil`.
     nonisolated static func bundlePath(_ executable: String) -> String? {
         BundlePath.outermostApp(of: executable)
@@ -31,46 +28,16 @@ enum ProcessGrouping {
 
         for snapshot in snapshots {
             let executable = ProcessPaths.path(for: snapshot.pid)
-            let bundle = bundlePath(executable)
-            let key = classify(snapshot, executable: executable, bundle: bundle, regularApps: regularApps)
+            let key = ProcessClassifier.classify(processName: snapshot.name, executable: executable,
+                                                 regularApps: regularApps)
 
             if groups[key.id] == nil {
-                groups[key.id] = ProcessGroup(id: key.id, name: key.name, category: key.category,
+                groups[key.id] = ProcessGroup(id: key.id, name: key.name,
+                                              category: ProcessCategory(rawValue: key.kind.rawValue) ?? .background,
                                               iconPath: key.iconPath, processes: [])
             }
             groups[key.id]?.processes.append(snapshot)
         }
         return Array(groups.values)
-    }
-
-    // MARK: - Classification
-
-    private struct GroupKey {
-        let id: String
-        let name: String
-        let category: ProcessCategory
-        let iconPath: String?
-    }
-
-    private static func classify(_ snapshot: ProcessSnapshot, executable: String, bundle: String?,
-                                 regularApps: [String: String]) -> GroupKey {
-        if let bundle, let appName = regularApps[bundle] {
-            return GroupKey(id: bundle, name: appName, category: .apps, iconPath: bundle)
-        }
-        if let bundle {
-            let name = URL(fileURLWithPath: bundle).deletingPathExtension().lastPathComponent
-            return GroupKey(id: bundle, name: name,
-                            category: isSystem(executable) ? .macOS : .background, iconPath: bundle)
-        }
-        if executable.isEmpty {
-            // Protected processes (kernel_task, launchd children, …): treat as macOS and group by name.
-            return GroupKey(id: "name:\(snapshot.name)", name: snapshot.name, category: .macOS, iconPath: nil)
-        }
-        return GroupKey(id: executable, name: snapshot.name,
-                        category: isSystem(executable) ? .macOS : .background, iconPath: executable)
-    }
-
-    private static func isSystem(_ executable: String) -> Bool {
-        systemPrefixes.contains { executable.hasPrefix($0) }
     }
 }
