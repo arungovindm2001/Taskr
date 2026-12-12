@@ -11,5 +11,6 @@ let package = Package(
     targets: [
         .target(name: "TaskrCore"),
         .executableTarget(name: "taskr-sample", dependencies: ["TaskrCore"]),
+        .testTarget(name: "TaskrCoreTests", dependencies: ["TaskrCore"]),
     ]
 )

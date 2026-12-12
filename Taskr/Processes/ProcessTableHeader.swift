@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import TaskrCore
 
 /// Column header for the Processes list. Tapping a sortable column changes `store.sortKey`.
 struct ProcessTableHeader: View {

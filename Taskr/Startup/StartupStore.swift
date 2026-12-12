@@ -6,23 +6,7 @@
 //
 
 import SwiftUI
-
-/// How much a startup item has weighed on the machine, as Windows words it.
-enum StartupImpact: Int, Comparable {
-    case notMeasured, none, low, medium, high
-
-    var label: String {
-        switch self {
-        case .notMeasured: "Not measured"
-        case .none: "None"
-        case .low: "Low"
-        case .medium: "Medium"
-        case .high: "High"
-        }
-    }
-
-    static func < (a: StartupImpact, b: StartupImpact) -> Bool { a.rawValue < b.rawValue }
-}
+import TaskrCore
 
 /// Columns the table can be sorted by.
 enum StartupSort { case name, status, impact }
@@ -60,14 +44,8 @@ final class StartupStore {
     /// Estimates impact from what App history has recorded for the item: average CPU cores busy while it ran.
     /// Taskr can't see the real login, so this is the item's ongoing weight, not its boot-time cost.
     func impact(of item: StartupItem, history: AppHistoryStore) -> StartupImpact {
-        guard let id = item.processGroupID, let usage = history.apps[id], usage.runningSeconds >= 30 else { return .notMeasured }
-        let cores = usage.cpuSeconds / usage.runningSeconds
-        switch cores {
-        case ..<0.005: return .none
-        case ..<0.05: return .low
-        case ..<0.25: return .medium
-        default: return .high
-        }
+        guard let id = item.processGroupID, let usage = history.apps[id] else { return .notMeasured }
+        return StartupImpact.measure(cpuSeconds: usage.cpuSeconds, runningSeconds: usage.runningSeconds)
     }
 
     func rows(matching query: String, history: AppHistoryStore) -> [(item: StartupItem, impact: StartupImpact)] {

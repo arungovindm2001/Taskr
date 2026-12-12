@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import TaskrCore
 
 /// Per-process network throughput, read from one long-lived `nettop` process.
 ///
@@ -15,9 +16,7 @@ nonisolated final class NetworkSampler: @unchecked Sendable {
     private let lock = NSLock()
     private var process: Process?
     private var pending = ""
-    private var building: [Int32: Double] = [:]   // bytes (in + out) in the block being read
-    private var latest: [Int32: Double] = [:]     // last complete block
-    private var blocksSeen = 0
+    private var parser = NettopParser()
 
     func start() {
         lock.lock(); defer { lock.unlock() }
@@ -46,19 +45,19 @@ nonisolated final class NetworkSampler: @unchecked Sendable {
         lock.lock(); defer { lock.unlock() }
         process?.terminate()
         process = nil
-        pending = ""; building = [:]; latest = [:]; blocksSeen = 0
+        pending = ""; parser.reset()
     }
 
     /// True once at least one complete, non-baseline sample has arrived.
     var hasData: Bool {
         lock.lock(); defer { lock.unlock() }
-        return blocksSeen >= 3
+        return parser.hasData
     }
 
     /// Bytes per second by pid, from the most recent sample.
     func rates() -> [Int32: Double] {
         lock.lock(); defer { lock.unlock() }
-        return latest
+        return parser.latest
     }
 
     // MARK: Parsing
@@ -69,40 +68,7 @@ nonisolated final class NetworkSampler: @unchecked Sendable {
         while let nl = pending.firstIndex(of: "\n") {
             let line = String(pending[..<nl]).trimmingCharacters(in: .whitespaces)
             pending.removeSubrange(...nl)
-            handle(line)
+            parser.handle(line)
         }
-    }
-
-    /// Column positions taken from the header line, so a leading "time" column (or its absence) doesn't matter.
-    private var processColumn = 0
-    private var inColumn = 1
-    private var outColumn = 2
-
-    private func handle(_ line: String) {
-        let f = line.split(separator: ",", omittingEmptySubsequences: false).map { $0.trimmingCharacters(in: .whitespaces) }
-
-        // Each block starts with a header line like "time,,bytes_in,bytes_out,".
-        if let bytesIn = f.firstIndex(of: "bytes_in"), let bytesOut = f.firstIndex(of: "bytes_out") {
-            commit()
-            inColumn = bytesIn
-            outColumn = bytesOut
-            processColumn = f.firstIndex(of: "") ?? 0
-            return
-        }
-
-        // Data row: "<time>,<name>.<pid>,<bytes_in>,<bytes_out>,"
-        guard f.count > max(processColumn, inColumn, outColumn),
-              let dot = f[processColumn].lastIndex(of: "."),
-              let pid = Int32(f[processColumn][f[processColumn].index(after: dot)...]),
-              let bytesIn = Double(f[inColumn]),
-              let bytesOut = Double(f[outColumn]) else { return }
-        building[pid, default: 0] += bytesIn + bytesOut
-    }
-
-    private func commit() {
-        blocksSeen += 1
-        // Block 1 is empty (before the first header), block 2 is the cumulative baseline.
-        if blocksSeen >= 3 { latest = building }
-        building = [:]
     }
 }

@@ -7,6 +7,7 @@
 
 import SwiftUI
 import AppKit
+import TaskrCore
 
 /// "Get Info" for a process or app group.
 struct ProcessInfoSheet: View {

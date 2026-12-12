@@ -60,7 +60,7 @@ Taskr/                       Repository root (Xcode project lives here)
 │   └── TaskrCore/               Swift package: libproc process sampler (see its README)
 │       ├── Package.swift
 │       └── Sources/
-│           ├── TaskrCore/       ProcessSampler, ProcessSnapshot, Format
+│           ├── TaskrCore/       ProcessSampler, ProcessSnapshot, Format, parsers (nettop, launchctl), tests
 │           └── taskr-sample/    Terminal harness (swift run taskr-sample)
 └── Taskr/                   App target (folder-based: new files are picked up automatically)
     ├── App/
@@ -283,5 +283,5 @@ There is no "Show processes from all users" option: macOS only lets an unprivile
 
 Planned next:
 
-- Unit tests for grouping, row building and formatting.
+- More unit tests for grouping and row building (the parsers, formatting and thresholds in `TaskrCore` are covered; run `cd Packages/TaskrCore && swift test`).
 - Show App Nap in the Status column.

@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import TaskrCore
 
 /// Reads and controls launchd services. Everything here blocks: call off the main thread.
 nonisolated enum ServiceScanner {
@@ -19,30 +20,12 @@ nonisolated enum ServiceScanner {
         var items: [ServiceItem] = []
         for domain in ["system", "gui/\(uid)"] {
             let output = run("/bin/launchctl", ["print", domain]).output
-            for entry in parseServices(output) {
+            for entry in LaunchctlParser.jobs(from: output) {
                 items.append(ServiceItem(id: "\(domain)/\(entry.label)", label: entry.label, domain: domain, pid: entry.pid,
                                          description: descriptions[entry.label] ?? readableName(entry.label)))
             }
         }
         return items
-    }
-
-    /// Reads the `services = { … }` block of `launchctl print`: one `PID  status  label` line per job.
-    static func parseServices(_ output: String) -> [(label: String, pid: Int32?)] {
-        var result: [(String, Int32?)] = []
-        var inBlock = false
-        for raw in output.split(separator: "\n", omittingEmptySubsequences: false) {
-            let line = raw.trimmingCharacters(in: .whitespaces)
-            if !inBlock { inBlock = line == "services = {"; continue }
-            if line == "}" { break }
-            let parts = line.split(whereSeparator: { $0 == " " || $0 == "\t" })
-            guard parts.count >= 3 else { continue }
-            // launchd prints `-` or `0` for a job that isn't running.
-            let label = String(parts[2])
-            if label.hasPrefix("application.") { continue }   // one-off per-launch jobs for each open app
-            result.append((label, Int32(parts[0]).flatMap { $0 > 0 ? $0 : nil }))
-        }
-        return result
     }
 
     // MARK: Control

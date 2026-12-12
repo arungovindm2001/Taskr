@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import TaskrCore
 
 /// Column geometry for the history table. The Name column takes the remaining width.
 private enum HistoryColumn {

@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import TaskrCore
 
 /// Four-step tint used behind CPU / Memory / Disk / Network / GPU cells, like Windows Task Manager.
 ///
@@ -17,9 +18,7 @@ enum Heat {
 
     /// Tier for `value`: 0 below the first threshold, up to 4 at or above the last.
     static func tier(_ value: Double, _ thresholds: [Double]) -> Int {
-        var tier = 0
-        for (index, threshold) in thresholds.enumerated() where value >= threshold { tier = index + 1 }
-        return tier
+        HeatTier.tier(value, thresholds)
     }
 
     /// The fill for a tier in the given appearance. Tier 0 is clear.

@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import TaskrCore
 
 /// Renders a single `ProcessRow`. Selection and expansion live in the store; this view only displays them.
 struct ProcessRowView: View {

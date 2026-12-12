@@ -6,6 +6,7 @@
 
 Processes, performance graphs, startup apps, services and more, in a SwiftUI app that looks at home on a Mac.
 
+[![CI](https://github.com/arungovindm2001/Taskr/actions/workflows/ci.yml/badge.svg)](https://github.com/arungovindm2001/Taskr/actions/workflows/ci.yml)
 ![macOS 14+](https://img.shields.io/badge/macOS-14%2B-blue)
 ![Swift](https://img.shields.io/badge/Swift-SwiftUI-orange)
 ![Dependencies](https://img.shields.io/badge/dependencies-none-brightgreen)
@@ -77,5 +78,4 @@ The [technical notes](docs/ARCHITECTURE.md) cover the project layout, data sourc
 
 ## Roadmap
 
-- Unit tests for the parsers and formatting
 - Memory composition bar on the Memory graph

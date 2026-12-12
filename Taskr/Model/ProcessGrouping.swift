@@ -15,8 +15,7 @@ enum ProcessGrouping {
 
     /// The outermost `.app` bundle containing an executable, e.g. `/Applications/Claude.app`, or `nil`.
     nonisolated static func bundlePath(_ executable: String) -> String? {
-        guard let range = executable.range(of: ".app/") else { return nil }
-        return String(executable[..<range.lowerBound]) + ".app"
+        BundlePath.outermostApp(of: executable)
     }
 
     /// Groups `snapshots` by app bundle (or executable) and assigns each group a category.
