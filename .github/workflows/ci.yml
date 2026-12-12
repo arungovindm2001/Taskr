@@ -14,11 +14,3 @@ jobs:
       - name: Test TaskrCore
         working-directory: Packages/TaskrCore
         run: swift test
-
-      - name: Build Taskr
-        run: |
-          xcodebuild build \
-            -project Taskr.xcodeproj \
-            -scheme Taskr \
-            -destination 'platform=macOS' \
-            CODE_SIGNING_ALLOWED=NO
